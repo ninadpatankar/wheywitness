@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "eval_status": "PASS",
+  "scope": "builder self-evaluation only",
+  "pm_review": "PENDING",
+  "independent_qa": "PENDING",
+  "release_decision": "HOLD",
+  "criteria": [
+    {
+      "id": "AC01",
+      "status": "PASS",
+      "evidence": "CLI pass, 2 cases, 8 assertions"
+    },
+    {
+      "id": "AC02",
+      "status": "PASS",
+      "evidence": "CLI block and required-case override"
+    },
+    {
+      "id": "AC03",
+      "status": "PASS",
+      "evidence": "Threshold boundary regression tests"
+    },
+    {
+      "id": "AC04",
+      "status": "PASS",
+      "evidence": "Invalid fixture and assertions rejected"
+    },
+    {
+      "id": "AC05",
+      "status": "PASS",
+      "evidence": "Metadata-only synthetic token exclusion"
+    },
+    {
+      "id": "AC06",
+      "status": "PASS",
+      "evidence": "Traversal and symlink regression"
+    },
+    {
+      "id": "AC07",
+      "status": "PASS",
+      "evidence": "Identical CLI output across executions"
+    },
+    {
+      "id": "AC08",
+      "status": "PASS",
+      "evidence": "Report overwrite protection"
+    },
+    {
+      "id": "AC09",
+      "status": "PASS",
+      "evidence": "24 tests, 0 failures, 0 errors"
+    },
+    {
+      "id": "AC10",
+      "status": "PASS",
+      "evidence": "Offline source entry point verified; wheel installation separate review",
+      "additional_release_check": "Wheel install+CLI must be independently verified"
+    }
+  ]
+}

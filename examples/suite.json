@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "minimum_pass_percent": 100,
+  "cases": [
+    {
+      "id": "api-health",
+      "kind": "http",
+      "required": true,
+      "fixture": "fixtures/http.json",
+      "checks": [
+        {"path": "/status", "op": "eq", "value": 200},
+        {"path": "/body/healthy", "op": "eq", "value": true},
+        {"path": "/body/latency_ms", "op": "lte", "value": 100},
+        {"path": "/body/features", "op": "contains", "value": "read"}
+      ]
+    },
+    {
+      "id": "mcp-tools-contract",
+      "kind": "mcp",
+      "required": true,
+      "fixture": "fixtures/mcp.json",
+      "checks": [
+        {"path": "/jsonrpc", "op": "eq", "value": "2.0"},
+        {"path": "/error", "op": "absent"},
+        {"path": "/result/tools/0/name", "op": "eq", "value": "lookup"},
+        {"path": "/result/tools/0/inputSchema", "op": "type", "value": "object"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "minimum_pass_percent": 0,
+  "cases": [
+    {
+      "id": "breaking-contract",
+      "kind": "mcp",
+      "required": true,
+      "fixture": "fixtures/mcp.json",
+      "checks": [{"path": "/result/tools/0/name", "op": "eq", "value": "deleted-tool"}]
+    }
+  ]
+}
