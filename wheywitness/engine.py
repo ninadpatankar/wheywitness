@@ -145,8 +145,16 @@ def _check(spec: dict[str, Any], response: Any) -> bool:
 def _fixture_path(root: Path, path: Any) -> Path:
     if not isinstance(path, str) or not path:
         _fail("Invalid fixture reference")
-    candidate = (root / path).resolve()
-    if Path(path).is_absolute() or not candidate.is_relative_to(root.resolve()):
+    if Path(path).is_absolute():
+        _fail("Fixture must remain inside suite directory")
+    try:
+        # Strict resolution also rejects cyclic links on Python versions where
+        # non-strict resolution may suppress filesystem errors.
+        resolved_root = root.resolve(strict=True)
+        candidate = (resolved_root / path).resolve(strict=True)
+    except (OSError, ValueError, RuntimeError):
+        raise InputError("Cannot resolve fixture path") from None
+    if not candidate.is_relative_to(resolved_root):
         _fail("Fixture must remain inside suite directory")
     if candidate.suffix != ".json":
         _fail("Fixture must be a JSON file")
@@ -155,6 +163,18 @@ def _fixture_path(root: Path, path: Any) -> Path:
 
 def evaluate(suite_path: Path) -> dict[str, Any]:
     """Return deterministic evidence. Every case and check is evaluated."""
+    try:
+        return _evaluate(suite_path)
+    except RecursionError:
+        # Valid JSON can exceed the comparison recursion budget.
+        raise InputError("Input nesting exceeds evaluation limit") from None
+
+
+def _evaluate(suite_path: Path) -> dict[str, Any]:
+    try:
+        suite_path = suite_path.resolve(strict=True)
+    except (OSError, ValueError, RuntimeError):
+        raise InputError("Cannot resolve suite path") from None
     suite = read_json(suite_path)
     if not isinstance(suite, dict) or set(suite) != {"version", "minimum_pass_percent", "cases"}:
         _fail("Invalid suite structure")

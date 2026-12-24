@@ -12,7 +12,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = {"setuptools": ("84.2.1", "build"), "wheel": ("0.48.0", "build-tool"), "pip": ("26.3", "build-tool")}
-ACTION_PINS = {"actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0", "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"}
+ACTION_PINS = {"actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"}
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -73,8 +73,8 @@ def inventory_vendored():
     return records
 
 OWN_WHEEL_ENTRIES = frozenset({
-    "evidencegate/__init__.py", "evidencegate/__main__.py", "evidencegate/engine.py",
-    *("evidencegate-0.1.0.dist-info/"+p for p in ("METADATA","RECORD","WHEEL","entry_points.txt","licenses/LICENSE","top_level.txt"))
+    "wheywitness/__init__.py", "wheywitness/__main__.py", "wheywitness/engine.py",
+    *("wheywitness-0.1.0.dist-info/"+p for p in ("METADATA","RECORD","WHEEL","entry_points.txt","licenses/LICENSE","top_level.txt"))
 })
 def validate_wheel_names(names):
     if len(names)!=len(OWN_WHEEL_ENTRIES) or set(names)!=OWN_WHEEL_ENTRIES:
@@ -86,11 +86,11 @@ def inspect_wheel(path):
         metadata_name=next(n for n in names if n.endswith(".dist-info/METADATA"))
         from email import message_from_bytes
         m=message_from_bytes(z.read(metadata_name))
-        if m["Name"] != "evidencegate" or m["Version"] != "0.1.0" or m["License-Expression"] != "MIT":
+        if m["Name"] != "wheywitness" or m["Version"] != "0.1.0" or m["License-Expression"] != "MIT":
             raise ValueError("wheel metadata mismatch")
-        if z.read("evidencegate-0.1.0.dist-info/licenses/LICENSE") != (ROOT/"LICENSE").read_bytes():
+        if z.read("wheywitness-0.1.0.dist-info/licenses/LICENSE") != (ROOT/"LICENSE").read_bytes():
             raise ValueError("wheel license differs from project LICENSE")
-        if any(not (n.startswith("evidencegate/") or ".dist-info/" in n) for n in names):
+        if any(not (n.startswith("wheywitness/") or ".dist-info/" in n) for n in names):
             raise ValueError("unexpected wheel content")
         actual=m.get_all("Requires-Dist") or []
         if actual != []:
@@ -117,12 +117,12 @@ def bom(packages, artifact, vendor_records):
                                "properties":[{"name":"inventory:role","value":"build-tool-vendored"},
                                              {"name":"inventory:license-verification","value":v["license_review"]}]})
     return {"bomFormat":"CycloneDX","specVersion":"1.6","version":1,
-            "metadata":{"component":{"type":"application","name":"evidencegate","version":"0.1.0",
-                                     "bom-ref":"application:evidencegate@0.1.0",
+            "metadata":{"component":{"type":"application","name":"wheywitness","version":"0.1.0",
+                                     "bom-ref":"application:wheywitness@0.1.0",
                                      "hashes":[{"alg":"SHA-256","content":artifact["sha256"]}],
                                      "licenses":[{"license":{"id":"MIT"}}]},
                         "properties":[{"name":"inventory:scope","value":"observed local top-level runtime/build tools and pinned CI actions; not full transitive or vendored inventory; schema not independently validated"}]},
-            "components":components,"dependencies":[{"ref":"application:evidencegate@0.1.0","dependsOn":[]}]}
+            "components":components,"dependencies":[{"ref":"application:wheywitness@0.1.0","dependsOn":[]}]}
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--wheel",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--profile",choices=("local","ci"),default="local");p.add_argument("--wheel-inputs",type=Path);args=p.parse_args()
@@ -148,10 +148,10 @@ def main():
         if len(input_artifacts)!=2 or len(set_rows)!=1 or len(pip_rows)!=1:
             raise ValueError("CI dependency inputs do not match exact name/platform/hash review")
         # Verify the actual installed project's Python module bytes against the replayed wheel.
-        project=md.distribution("evidencegate")
+        project=md.distribution("wheywitness")
         with zipfile.ZipFile(args.wheel) as z:
             for name in z.namelist():
-                if name.startswith("evidencegate/") and not name.endswith("/"):
+                if name.startswith("wheywitness/") and not name.endswith("/"):
                     if sha(project.locate_file(name).read_bytes())!=sha(z.read(name)):
                         raise ValueError("installed project module differs from replayed wheel")
     

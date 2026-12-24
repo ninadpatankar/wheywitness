@@ -1,4 +1,4 @@
-# EvidenceGate v0.1 — product requirements
+# WheyWitness v0.1 — product requirements
 
 **Problem:** API and tool-server release owners need a reproducible, reviewable release decision rather than a successful demo or opaque AI judgment. Test results should not leak captured credentials or personal data.
 

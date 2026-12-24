@@ -42,22 +42,18 @@ jobs:
           cat "$RUNNER_TEMP/provenance/observed-ci.json"
           cat "$RUNNER_TEMP/provenance/bom.cdx.json"
       - run: python -m unittest discover -s tests -v
-      - run: python -m evidencegate examples/suite.json --report evidence.json
+      - run: python -m wheywitness examples/suite.json --report evidence.json
       - run: python evals/run.py > builder-eval.json
       - name: Installed CLI synthetic replay
         run: |
           cd "$RUNNER_TEMP"
-          evidencegate --help
+          wheywitness --help
           code=0
-          evidencegate "$GITHUB_WORKSPACE/examples/block.json" > blocked.json || code=$?
+          wheywitness "$GITHUB_WORKSPACE/examples/block.json" > blocked.json || code=$?
           test "$code" -eq 1
-          evidencegate "$GITHUB_WORKSPACE/examples/suite.json" > passed.json
+          wheywitness "$GITHUB_WORKSPACE/examples/suite.json" > passed.json
           python -c 'import json; assert json.load(open("blocked.json"))["decision"]=="BLOCK"; assert json.load(open("passed.json"))["decision"]=="PASS"'
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: evidence-${{ matrix.python }}
-          path: |
-            evidence.json
-            builder-eval.json
-            ${{ runner.temp }}/provenance/observed-ci.json
-            ${{ runner.temp }}/provenance/bom.cdx.json
+      - name: Record synthetic evidence in job log
+        run: |
+          cat evidence.json
+          cat builder-eval.json

@@ -4,7 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from evidencegate.engine import InputError, MISSING, equal, evaluate, pointer, read_json
+from wheywitness.engine import InputError, MISSING, equal, evaluate, pointer, read_json
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -136,7 +136,7 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(evaluate(ROOT / "examples/suite.json"), evaluate(ROOT / "examples/suite.json"))
 
     def cli(self, *args):
-        return subprocess.run([sys.executable, "-m", "evidencegate", *args], cwd=ROOT,
+        return subprocess.run([sys.executable, "-m", "wheywitness", *args], cwd=ROOT,
                               text=True, capture_output=True)
 
     def test_cli_pass(self):
@@ -151,6 +151,84 @@ class EngineTests(unittest.TestCase):
         result = self.cli("missing.json")
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
+
+    def assert_private_invalid(self, result, marker):
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertTrue(result.stderr.startswith("Input error: "))
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertNotIn(marker, result.stderr)
+
+    def malformed_fixture_cli(self, reference, setup=None):
+        marker = "SYNTHETIC_PRIVATE_PATH"
+        with tempfile.TemporaryDirectory(prefix=marker) as directory:
+            root = Path(directory) / "inside"
+            root.mkdir()
+            suite = json.loads((ROOT / "examples/suite.json").read_text())
+            suite["cases"] = suite["cases"][:1]
+            suite["cases"][0]["fixture"] = reference
+            if setup:
+                setup(root)
+            path = root / "suite.json"
+            path.write_text(json.dumps(suite))
+            self.assert_private_invalid(self.cli(str(path)), marker)
+
+    def test_cli_fixture_nul(self):
+        self.malformed_fixture_cli("SYNTHETIC_PRIVATE_PATH\u0000.json")
+
+    def test_cli_fixture_loop(self):
+        self.malformed_fixture_cli("f.json", lambda root: (root / "f.json").symlink_to("f.json"))
+
+    def test_cli_fixture_relative_escape(self):
+        self.malformed_fixture_cli("../SYNTHETIC_PRIVATE_PATH.json",
+                                   lambda root: (root.parent / "SYNTHETIC_PRIVATE_PATH.json").write_text("{}"))
+
+    def test_cli_fixture_symlink_escape(self):
+        def setup(root):
+            outside = root.parent / "SYNTHETIC_PRIVATE_PATH.json"
+            outside.write_text("{}")
+            (root / "f.json").symlink_to(outside)
+        self.malformed_fixture_cli("f.json", setup)
+
+    def test_cli_fixture_absolute(self):
+        self.malformed_fixture_cli("/SYNTHETIC_PRIVATE_PATH.json")
+
+    def test_cli_suite_loop(self):
+        with tempfile.TemporaryDirectory(prefix="SYNTHETIC_PRIVATE_PATH") as directory:
+            loop = Path(directory) / "suite.json"
+            loop.symlink_to(loop.name)
+            self.assert_private_invalid(self.cli(str(loop)), "SYNTHETIC_PRIVATE_PATH")
+
+    def test_cli_suite_symlink_inside(self):
+        with tempfile.TemporaryDirectory() as directory:
+            link = Path(directory) / "suite.json"
+            link.symlink_to(ROOT / "examples/suite.json")
+            result = self.cli(str(link))
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(json.loads(result.stdout)["decision"], "PASS")
+
+    def test_cli_deep_nesting(self):
+        marker = "SYNTHETIC_PRIVATE_PATH"
+        with tempfile.TemporaryDirectory(prefix=marker) as directory:
+            root = Path(directory)
+            fixture = root / "fixture.json"
+            suite_path = root / "suite.json"
+            for depth, expected_code in ((50, 0), (850, 2)):
+                # Generate JSON strings without recursing through json.dumps.
+                nested = '{"x":' * depth + '0' + '}' * depth
+                fixture.write_text('{"data":' + nested + '}')
+                suite_path.write_text(
+                    '{"version":1,"minimum_pass_percent":100,"cases":['
+                    '{"id":"nested","kind":"http","required":true,"fixture":"fixture.json",'
+                    '"checks":[{"path":"/data","op":"eq","value":' + nested + '}]}]}')
+                result = self.cli(str(suite_path))
+                if expected_code == 2:
+                    self.assert_private_invalid(result, marker)
+                    with self.assertRaises(InputError):
+                        evaluate(suite_path)
+                else:
+                    self.assertEqual(result.returncode, 0)
+                    self.assertEqual(json.loads(result.stdout)["decision"], "PASS")
 
     def test_cli_report_exclusive(self):
         with tempfile.TemporaryDirectory() as directory:

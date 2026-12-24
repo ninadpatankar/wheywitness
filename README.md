@@ -1,18 +1,20 @@
-# EvidenceGate
+# WheyWitness
 
-> **Project status:** early, AI-assisted, human-directed local prototype. Independent local QA accepted the narrow scope (24 unit tests; 10 executable acceptance checks). Hosted CI, package-registry distribution and production deployment are not yet verified. See [validation and limitations](docs/LOCAL-VALIDATION.md).
+Formerly a private MCP fixture-gate prototype. This name is provisional until final public review.
+
+> **Project status:** early, AI-assisted, human-directed local prototype. Independent local QA accepted the narrow scope (24 original unit tests plus 4 provenance tests; 10 executable acceptance checks). Pre-rename private hosted CI has passed the documented synthetic scope on Python 3.10 and 3.12; package-registry distribution, live integration and production deployment remain unverified. See [validation and limitations](docs/LOCAL-VALIDATION.md).
 
 **A release gate you can reproduce, inspect, and run offline.**
 
-A successful demo is not evidence of a safe API release. EvidenceGate evaluates explicit tests against recorded, synthetic JSON HTTP and MCP response fixtures, reports each assertion and produces a pass/block outcome suitable for CI. No LLM judge, API key, live network call, or external dependency is required.
+A successful demo is not evidence of a safe API release. WheyWitness evaluates explicit tests against recorded, synthetic JSON HTTP and MCP response fixtures, reports each assertion and produces a pass/block outcome suitable for CI. No LLM judge, API key, live network call, or external dependency is required.
 
 ## Quick start
 
 Python 3.10+; clone and run from the repository root:
 
 ```sh
-python -m evidencegate examples/suite.json
-python -m evidencegate examples/block.json
+python -m wheywitness examples/suite.json
+python -m wheywitness examples/block.json
 python -m unittest discover -s tests -v
 ```
 
@@ -68,7 +70,7 @@ flowchart LR
 
 Output records case IDs, kind, required flag, check index/operator/outcome and gate summary. **No raw values, pointers, expected values, fixture names, headers or response body are emitted.** This is data minimization, not a general-purpose secret scanner: use neutral case IDs and keep any production captures private. Do not commit real tokens, user data, or private fixtures. Fixture paths are confined to the suite directory, including symlink resolution.
 
-The same inputs produce identical JSON output. Test both positive and negative fixtures to avoid a false sense of coverage. In CI, use the process exit code to stop your release and preserve the report as an artifact.
+The same inputs produce identical JSON output. Test both positive and negative fixtures to avoid a false sense of coverage. In CI, use the process exit code to stop your release and preserve the metadata-only report in your own private evidence store as appropriate; this repository logs synthetic evidence in CI.
 
 ## Scope and roadmap
 

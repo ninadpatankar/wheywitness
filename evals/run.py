@@ -10,11 +10,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from evidencegate.engine import evaluate  # noqa: E402
+from wheywitness.engine import evaluate  # noqa: E402
 
 
 def cli(*args):
-    return subprocess.run([sys.executable, "-m", "evidencegate", *args], cwd=ROOT,
+    return subprocess.run([sys.executable, "-m", "wheywitness", *args], cwd=ROOT,
                           capture_output=True, text=True, check=False)
 
 

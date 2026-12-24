@@ -8,12 +8,12 @@ From a clean checkout, Python 3.10+:
 
 ```sh
 python -m unittest discover -s tests -v
-python evals/run.py > /tmp/evidencegate-eval.json
-python -m evidencegate examples/suite.json
-python -m evidencegate examples/block.json
+python evals/run.py > /tmp/wheywitness-eval.json
+python -m wheywitness examples/suite.json
+python -m wheywitness examples/block.json
 ```
 
-The final command intentionally returns 1. Check all AC IDs in `docs/PRD.md` and evaluator output. Verify wheel creation with `python -m pip wheel --no-deps --no-build-isolation .` in an environment with current setuptools, then install the wheel into a fresh venv and run `evidencegate examples/suite.json`.
+The final command intentionally returns 1. Check all AC IDs in `docs/PRD.md` and evaluator output. Verify wheel creation with `python -m pip wheel --no-deps --no-build-isolation .` in an environment with current setuptools, then install the wheel into a fresh venv and run `wheywitness examples/suite.json`.
 
 ## Challenge, do not merely repeat builder checks
 

@@ -3,7 +3,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from evidencegate.engine import InputError, evaluate
+from wheywitness.engine import InputError, evaluate
 
 
 def main(argv=None) -> int:
@@ -12,7 +12,7 @@ def main(argv=None) -> int:
     parser.add_argument("--report", type=Path, help="Write metadata-only report (new file)")
     args = parser.parse_args(argv)
     try:
-        report = evaluate(args.suite.resolve())
+        report = evaluate(args.suite)
         output = json.dumps(report, indent=2, sort_keys=True) + "\n"
         if args.report:
             # Never overwrite inputs or artifacts accidentally.
