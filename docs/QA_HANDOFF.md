@@ -1,6 +1,6 @@
 # Independent release review handoff
 
-**Status:** implementation and builder self-evaluation complete; independent PM and QA pending. No upstream repository or hosted CI run verified. No production safety or live MCP claim.
+**Historical handoff and reusable review procedure:** the original builder review was superseded by the verified release baseline in [validation and limitations](LOCAL-VALIDATION.md). Every new change still requires its own PM/QA review. No production safety or live MCP claim.
 
 ## Reviewer steps
 

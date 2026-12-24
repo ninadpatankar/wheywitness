@@ -43,9 +43,9 @@ def read_json(path: Path) -> Any:
         return json.loads(path.read_text(encoding="utf-8"),
                           parse_constant=_reject_constant, parse_float=_finite_float,
                           object_pairs_hook=_unique_keys)
-    except (OSError, UnicodeError, ValueError, RecursionError, InvalidOperation) as exc:
-        # Errors may contain response values or secrets; do not expose them.
-        raise InputError("Cannot read valid JSON input") from exc
+    except (OSError, UnicodeError, ValueError, RecursionError, InvalidOperation):
+        # Suppress display of the underlying exception in both CLI and API errors.
+        raise InputError("Cannot read valid JSON input") from None
 
 
 def _fail(message: str) -> None:

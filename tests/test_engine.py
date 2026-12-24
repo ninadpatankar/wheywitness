@@ -2,6 +2,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import traceback
 import unittest
 from pathlib import Path
 from wheywitness.engine import InputError, MISSING, equal, evaluate, pointer, read_json
@@ -106,6 +107,19 @@ class EngineTests(unittest.TestCase):
             path.write_text('{"status":200,"status":500}')
             with self.assertRaises(InputError):
                 read_json(path)
+
+    def test_library_read_error_traceback_redacts_path(self):
+        marker = "SYNTHETIC_PRIVATE_PATH"
+        with tempfile.TemporaryDirectory(prefix=marker) as directory:
+            path = Path(directory) / "missing.json"
+            try:
+                read_json(path)
+            except InputError as error:
+                formatted = "".join(traceback.format_exception(error))
+                self.assertNotIn(marker, formatted)
+                self.assertIn("Cannot read valid JSON input", formatted)
+            else:
+                self.fail("Expected InputError")
 
     def test_nonfinite_json_number(self):
         with tempfile.TemporaryDirectory() as directory:

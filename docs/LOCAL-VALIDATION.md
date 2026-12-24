@@ -1,25 +1,24 @@
-# Local validation
+# Validation and limitations
 
-Source revision independently reviewed: `d3cee7ca0d291e4c065e41609479ef7d8ec57dfc`. The earlier release staging tree preserved its implementation and test files; the current candidate adds a bounded input-path safety repair and removes the artifact-upload action. All examples are synthetic.
+## Verified release baseline
 
-- Python 3.12.16: 24/24 unit tests passed in a clean archived checkout.
-- Executable acceptance evaluator exited 0. 10/10 independently verified checks.
-- Independent QA and product review accepted **only the documented local prototype scope**.
-- Packaging smoke was independently exercised using locally available build dependencies. The pre-rename historical hosted CI passed the synthetic prototype checks on Python 3.10 and 3.12 at private commit `3c7c6c3b199fc270d7a450583fe85eb5544d068a` (run 51660512720; both matrix jobs succeeded). The historical provenance checks brought the suite to 28 tests, with 10 acceptance checks; package registries and production deployment remain unverified.
+The source revision `8c37f27c3646b4aee4051eddfe2a0ce8a3e86ff3` passed independent local QA and [hosted main CI](https://github.com/ninadpatankar/wheywitness/actions/runs/51668018185) on Python 3.10.22 and 3.12.16. Each matrix job passed 36 unit tests and 10 executable acceptance checks. Both wheel builds in each environment produced the same SHA-256:
 
-Reproduce:
-
-```sh
-python -m pip install .
-python -m unittest discover -s tests -v
-python evals/run.py
-wheywitness --help
+```
+0d7e54cb8a556ff71da5b69eb915788241760fa2833c8a619bd8b2f493a6f6e5
 ```
 
-The original builder evidence and QA handoff in this repository are historical. A pre-review pending status there is not evidence of a current failure. No production or real-world service assurance is claimed.
+The installed CLI passed synthetic PASS and BLOCK checks outside the checkout. Path and comparison-depth regressions exercised malformed and cyclic paths, directory and symlink escapes, and excessive nesting. This is verified evidence for that revision only.
 
-This records historical scope only. Public naming and full license review are separate release gates.
+## Reproduce on your checkout
 
-The rename candidate needs its own independent review and private hosted CI. Historical evidence is not a current release certificate.
+```sh
+python -m unittest discover -s tests -v
+python evals/run.py
+python -m wheywitness examples/suite.json
+python -m wheywitness examples/block.json
+```
 
-Current repair candidate adds eight CLI regressions, including embedded NUL, a cyclic fixture link, a cyclic suite link, relative and symlink escapes, absolute references, compatibility with a valid suite symlink, and excessive JSON comparison nesting. Each invalid-input check verifies status 2, no stdout, no traceback and no synthetic private-path marker. Current candidate hosted matrix and independent release approval remain pending.
+The final command intentionally exits 1. See the current workflow for hash-pinned build-tool installation, repeat wheel builds and clean local installation checks. The release baseline's 36 tests are a historical count.
+
+The original builder report and QA handoff are historical records, not current release certificates. All checked-in examples and observed CI reports are synthetic. Package-registry publication, live service integration, production deployment, and complete dependency/action licensing adjudication remain outside this evidence. Same-environment identical wheel hashes do not establish global reproducibility or signed provenance.

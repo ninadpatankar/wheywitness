@@ -1,8 +1,6 @@
 # WheyWitness
 
-Formerly a private MCP fixture-gate prototype. This name is provisional until final public review.
-
-> **Project status:** early, AI-assisted, human-directed local prototype. Independent local QA accepted the narrow scope (24 original unit tests plus 4 provenance tests; 10 executable acceptance checks). Pre-rename private hosted CI has passed the documented synthetic scope on Python 3.10 and 3.12; package-registry distribution, live integration and production deployment remain unverified. See [validation and limitations](docs/LOCAL-VALIDATION.md).
+> **Project status:** early, AI-assisted, human-directed open-source prototype. Independent QA and the [hosted Python 3.10/3.12 matrix](https://github.com/ninadpatankar/wheywitness/actions/runs/51668018185) passed the documented narrow, synthetic scope at source revision `8c37f27c` (36 tests; 10 executable acceptance checks). This is historical evidence, not a certificate for every subsequent change. Package-registry distribution, live integration and production deployment remain unverified. See [validation and limitations](docs/LOCAL-VALIDATION.md).
 
 **A release gate you can reproduce, inspect, and run offline.**
 
@@ -68,7 +66,7 @@ flowchart LR
     A --> E[Metadata-only evidence]
 ```
 
-Output records case IDs, kind, required flag, check index/operator/outcome and gate summary. **No raw values, pointers, expected values, fixture names, headers or response body are emitted.** This is data minimization, not a general-purpose secret scanner: use neutral case IDs and keep any production captures private. Do not commit real tokens, user data, or private fixtures. Fixture paths are confined to the suite directory, including symlink resolution.
+Output records case IDs, kind, required flag, check index/operator/outcome and gate summary. **No raw values, pointers, expected values, fixture names, headers or response body are emitted.** This is data minimization, not a general-purpose secret scanner: use neutral case IDs and keep any production captures private. Do not commit real tokens, user data, or private fixtures. Fixture paths are confined to the suite directory, including symlink resolution. The CLI and ordinary Python exception display redact underlying JSON-read errors; exception internals and application logging are not a general-purpose privacy boundary.
 
 The same inputs produce identical JSON output. Test both positive and negative fixtures to avoid a false sense of coverage. In CI, use the process exit code to stop your release and preserve the metadata-only report in your own private evidence store as appropriate; this repository logs synthetic evidence in CI.
 
